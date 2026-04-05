@@ -1,65 +1,132 @@
 import { Injectable, signal } from '@angular/core';
 import { ChatMessage } from '../models/test-case.model';
+import { ProviderApiKeys, LlmProvider } from '../models/llm-provider.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AppStateService {
-  readonly apiKey = signal<string>(localStorage.getItem('gemini_api_key') || '');
-  readonly selectedModel = signal<string>(
-    localStorage.getItem('selected_model') || 'gemini-2.5-flash-lite'
-  );
-  readonly attachmentText = signal<string>('');
-  readonly attachmentDesc = signal<string>('');
-  readonly loading = signal<boolean>(false);
-  readonly chatHistory = signal<ChatMessage[]>(this.loadChatHistory());
+  private readonly STORAGE_KEYS = {
+    providerApiKeys: 'therapies-provider-api-keys',
+    selectedModel: 'therapies-selected-model',
+    selectedProvider: 'therapies-selected-provider',
+    chatHistory: 'therapies-chat-history',
+    attachmentText: 'therapies-attachment-text',
+    attachmentDesc: 'therapies-attachment-desc',
+  };
 
-  saveApiKey(key: string): void {
-    this.apiKey.set(key);
-    localStorage.setItem('gemini_api_key', key);
+  readonly providerApiKeys = signal<ProviderApiKeys>(this.loadProviderApiKeys());
+
+  readonly selectedProvider = signal<LlmProvider>(
+    (localStorage.getItem(this.STORAGE_KEYS.selectedProvider) as LlmProvider) || 'gemini'
+  );
+
+  readonly selectedModel = signal<string>(
+    localStorage.getItem(this.STORAGE_KEYS.selectedModel) || 'gemini-2.5-flash-lite'
+  );
+
+  readonly chatHistory = signal<ChatMessage[]>(this.loadChatHistory());
+  readonly loading = signal(false);
+
+  readonly attachmentText = signal(
+    localStorage.getItem(this.STORAGE_KEYS.attachmentText) || ''
+  );
+
+  readonly attachmentDesc = signal(
+    localStorage.getItem(this.STORAGE_KEYS.attachmentDesc) || ''
+  );
+
+  private loadProviderApiKeys(): ProviderApiKeys {
+    const raw = localStorage.getItem(this.STORAGE_KEYS.providerApiKeys);
+
+    if (!raw) {
+      return {
+        gemini: '',
+        openai: '',
+        claude: '',
+      };
+    }
+
+    try {
+      return JSON.parse(raw) as ProviderApiKeys;
+    } catch {
+      return {
+        gemini: '',
+        openai: '',
+        claude: '',
+      };
+    }
   }
 
-  clearApiKey(): void {
-    this.apiKey.set('');
-    localStorage.removeItem('gemini_api_key');
+  private loadChatHistory(): ChatMessage[] {
+    const raw = localStorage.getItem(this.STORAGE_KEYS.chatHistory);
+    if (!raw) return [];
+
+    try {
+      return JSON.parse(raw) as ChatMessage[];
+    } catch {
+      return [];
+    }
+  }
+
+  saveApiKey(provider: LlmProvider, key: string): void {
+    const updated = {
+      ...this.providerApiKeys(),
+      [provider]: key,
+    };
+
+    this.providerApiKeys.set(updated);
+    localStorage.setItem(this.STORAGE_KEYS.providerApiKeys, JSON.stringify(updated));
+  }
+
+  clearApiKey(provider: LlmProvider): void {
+    const updated = {
+      ...this.providerApiKeys(),
+      [provider]: '',
+    };
+
+    this.providerApiKeys.set(updated);
+    localStorage.setItem(this.STORAGE_KEYS.providerApiKeys, JSON.stringify(updated));
+  }
+
+  setSelectedProvider(provider: LlmProvider): void {
+    this.selectedProvider.set(provider);
+    localStorage.setItem(this.STORAGE_KEYS.selectedProvider, provider);
   }
 
   setSelectedModel(model: string): void {
     this.selectedModel.set(model);
-    localStorage.setItem('selected_model', model);
+    localStorage.setItem(this.STORAGE_KEYS.selectedModel, model);
   }
 
-  setAttachment(text: string, desc: string): void {
-    this.attachmentText.set(text);
-    this.attachmentDesc.set(desc);
+  addMessage(message: ChatMessage): void {
+    const updated = [...this.chatHistory(), message];
+    this.chatHistory.set(updated);
+    localStorage.setItem(this.STORAGE_KEYS.chatHistory, JSON.stringify(updated));
   }
 
-  clearAttachment(): void {
-    this.attachmentText.set('');
-    this.attachmentDesc.set('');
+  clearChat(): void {
+    this.chatHistory.set([]);
+    localStorage.removeItem(this.STORAGE_KEYS.chatHistory);
   }
 
   setLoading(value: boolean): void {
     this.loading.set(value);
   }
 
-  addMessage(message: ChatMessage): void {
-    const updated = [...this.chatHistory(), message];
-    this.chatHistory.set(updated);
-    localStorage.setItem('chat_history', JSON.stringify(updated));
+  setAttachment(text: string, desc: string): void {
+    this.attachmentText.set(text);
+    this.attachmentDesc.set(desc);
+
+    localStorage.setItem(this.STORAGE_KEYS.attachmentText, text);
+    localStorage.setItem(this.STORAGE_KEYS.attachmentDesc, desc);
   }
 
-  clearChat(): void {
-    this.chatHistory.set([]);
-    localStorage.removeItem('chat_history');
-  }
+  clearAttachment(): void {
+    this.attachmentText.set('');
+    this.attachmentDesc.set('');
 
-  private loadChatHistory(): ChatMessage[] {
-    try {
-      const raw = localStorage.getItem('chat_history');
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
+    localStorage.removeItem(this.STORAGE_KEYS.attachmentText);
+    localStorage.removeItem(this.STORAGE_KEYS.attachmentDesc);
   }
 }

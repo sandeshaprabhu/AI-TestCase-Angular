@@ -1,114 +1,140 @@
-<div class="sidebar-shell" [class.collapsed]="collapsed">
-  <div class="sidebar-top">
-    <div class="brand-mark">🧪</div>
+<div class="sidebar-shell" [class.collapsed]="collapsed()">
+    <!-- Expanded Sidebar -->
+    <aside class="sidebar-panel" *ngIf="!collapsed()">
+        <div class="sidebar-header">
+            <div class="brand-mark">🧪</div>
+            <div class="brand-copy">
+                <h2>Advanced Therapies</h2>
+                <p>QA Test Case Generator</p>
+            </div>
 
-    @if (!collapsed) {
-      <div class="brand-copy">
-        <h2>Advanced Therapies</h2>
-        <p>QA Test Case Generator</p>
-      </div>
-    }
-  </div>
-
-  @if (!collapsed) {
-    <div class="sidebar-body">
-      <div class="sidebar-section glass-card">
-        <div class="section-head">
-          <span class="section-icon">🔐</span>
-          <h3>Gemini API</h3>
+            <button class="collapse-btn" type="button" (click)="toggleSidebar()">
+                «
+            </button>
         </div>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>API Key</mat-label>
-          <input
-            matInput
-            type="password"
-            [ngModel]="apiKey()"
-            (ngModelChange)="apiKey.set($event)"
-            placeholder="Enter Gemini API key"
-          />
-        </mat-form-field>
+        <div class="sidebar-scroll">
+            <!-- API KEY -->
+            <section class="sidebar-card">
+                <div class="card-title-row">
+                    <span class="card-icon">🔐</span>
+                    <div>
+                        <h3>API Access</h3>
+                        <p>Save your model provider key</p>
+                    </div>
+                </div>
 
-        <div class="button-row">
-          <button mat-flat-button color="primary" (click)="saveApiKey()">Save</button>
-          <button mat-stroked-button (click)="clearApiKey()">Clear</button>
+                <div class="field-group">
+                    <label>Provider</label>
+                    <select [ngModel]="selectedProvider()" (ngModelChange)="onProviderChange($event)">
+                        <option *ngFor="let provider of providers" [value]="provider.value">
+                            {{ provider.label }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label>{{ getProviderLabel(selectedProvider()) }} API Key</label>
+                    <input [type]="showApiKey ? 'text' : 'password'" [ngModel]="currentApiKey"
+                        (ngModelChange)="currentApiKey = $event" placeholder="Enter your API key" />
+                </div>
+
+                <div class="toggle-row">
+                    <button class="ghost-btn small-btn" type="button" (click)="toggleApiVisibility()">
+                        {{ showApiKey ? 'Hide Key' : 'Show Key' }}
+                    </button>
+                </div>
+
+                <div class="action-row">
+                    <button class="primary-btn" type="button" (click)="saveApiKey()">Save</button>
+                    <button class="ghost-btn" type="button" (click)="clearApiKey()">Clear</button>
+                </div>
+            </section>
+
+            <!-- MODEL -->
+            <section class="sidebar-card">
+                <div class="card-title-row">
+                    <span class="card-icon">🧠</span>
+                    <div>
+                        <h3>Model</h3>
+                        <p>Select the LLM model</p>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>Available Models</label>
+                    <select [ngModel]="selectedModel()" (ngModelChange)="onModelChange($event)">
+                        <option *ngFor="let model of currentModels()" [value]="model.value">
+                            {{ model.label }}
+                        </option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- ATTACHMENT -->
+            <section class="sidebar-card">
+                <div class="card-title-row">
+                    <span class="card-icon">📎</span>
+                    <div>
+                        <h3>Attachment</h3>
+                        <p>Upload PDF or DOCX for context</p>
+                    </div>
+                </div>
+
+                <div class="upload-box">
+                    <label class="upload-label" for="fileUpload">
+                        <span class="upload-icon">⬆</span>
+                        <span>Upload PDF / DOCX</span>
+                    </label>
+                    <input id="fileUpload" type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" />
+                    <div class="file-name" *ngIf="fileName">{{ fileName }}</div>
+                </div>
+
+                <div class="field-group">
+                    <label>Attachment Description</label>
+                    <textarea rows="5" [ngModel]="attachmentDescription"
+                        (ngModelChange)="onAttachmentDescriptionChange($event)"
+                        placeholder="Example: Requirement document for login validation and idle timeout handling..."></textarea>
+                </div>
+
+                <div class="action-row single">
+                    <button class="ghost-btn full-width" type="button" (click)="clearAttachment()">
+                        Clear Attachment
+                    </button>
+                </div>
+            </section>
+
+            <!-- CHAT ACTIONS -->
+            <section class="sidebar-card danger-zone">
+                <div class="card-title-row">
+                    <span class="card-icon">🗑</span>
+                    <div>
+                        <h3>Workspace</h3>
+                        <p>Manage current session</p>
+                    </div>
+                </div>
+
+                <div class="action-row single">
+                    <button class="danger-btn full-width" type="button" (click)="clearChat()">
+                        Clear Chat History
+                    </button>
+                </div>
+            </section>
         </div>
-      </div>
+    </aside>
 
-      <div class="sidebar-section glass-card">
-        <div class="section-head">
-          <span class="section-icon">⚙️</span>
-          <h3>Model</h3>
-        </div>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Select Model</mat-label>
-          <mat-select
-            [value]="selectedModel()"
-            (valueChange)="onModelChange($event)"
-          >
-            @for (model of models; track model) {
-              <mat-option [value]="model">{{ model }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-
-      <div class="sidebar-section glass-card">
-        <div class="section-head">
-          <span class="section-icon">📎</span>
-          <h3>Attachment</h3>
-        </div>
-
-        <label class="upload-box">
-          <input
-            type="file"
-            accept=".pdf,.docx"
-            (change)="onFileSelected($event)"
-            hidden
-          />
-          <span class="upload-icon">⬆</span>
-          <div>
-            <strong>Upload PDF / DOCX</strong>
-            <p>Requirements, specs, workflows</p>
-          </div>
-        </label>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Attachment Description</mat-label>
-          <textarea
-            matInput
-            rows="4"
-            [ngModel]="attachmentDesc()"
-            (ngModelChange)="onAttachmentDescChange($event)"
-            placeholder="Describe what the uploaded file contains..."
-          ></textarea>
-        </mat-form-field>
-
-        <button mat-stroked-button class="full-width" (click)="clearAttachment()">
-          Clear Attachment
+    <!-- Collapsed Rail -->
+    <aside class="sidebar-rail" *ngIf="collapsed()">
+        <button class="rail-expand-btn" type="button" (click)="toggleSidebar()">
+            »
         </button>
-      </div>
 
-      <div class="sidebar-section glass-card">
-        <div class="section-head">
-          <span class="section-icon">🧹</span>
-          <h3>Workspace</h3>
+        <div class="rail-icons">
+            <button class="rail-icon active" type="button" title="App">🧪</button>
+            <button class="rail-icon" type="button" title="API">🔐</button>
+            <button class="rail-icon" type="button" title="Model">⚙️</button>
+            <button class="rail-icon" type="button" title="Attachment">📎</button>
+            <button class="rail-icon" type="button" title="Edit">🪄</button>
         </div>
-
-        <button mat-flat-button color="warn" class="full-width" (click)="clearChat()">
-          Clear Chat
-        </button>
-      </div>
-    </div>
-  }
-
-  @if (collapsed) {
-    <div class="collapsed-icons">
-      <div class="mini-icon">🔐</div>
-      <div class="mini-icon">⚙️</div>
-      <div class="mini-icon">📎</div>
-      <div class="mini-icon">🧹</div>
-    </div>
-  }
+    </aside>
 </div>

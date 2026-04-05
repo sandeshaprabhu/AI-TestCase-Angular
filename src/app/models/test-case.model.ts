@@ -8,9 +8,9 @@ export interface GeneratedTestCase {
   test_case_id: string;
   title: string;
   summary: string;
-  test_design_technique: string;
   priority: string;
   test_type: string;
+  test_design_technique: string;
   precondition: string[];
   main_steps: TestStep[];
   postcondition: string[];
@@ -18,7 +18,7 @@ export interface GeneratedTestCase {
   tools_used: string[];
 }
 
-export interface TestCaseResponse {
+export interface MultiTestCaseResponse {
   feature_under_test: string;
   generated_test_case_count: number;
   test_cases: GeneratedTestCase[];
@@ -28,5 +28,5 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
   timestamp: string;
-  result?: TestCaseResponse;
+  result?: MultiTestCaseResponse;
 }

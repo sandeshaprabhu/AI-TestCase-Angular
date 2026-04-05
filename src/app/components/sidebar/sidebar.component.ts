@@ -1,123 +1,207 @@
-import { Component, Input, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { AppStateService } from '../../services/app-state.service';
 import { FileExtractorService } from '../../services/file-extractor.service';
+import {
+  LLM_PROVIDER_OPTIONS,
+  LLM_MODELS,
+  LlmProvider,
+} from '../../models/llm-provider.model';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatSelectModule,
-    MatSnackBarModule,
-  ],
+  imports: [CommonModule, FormsModule, MatSnackBarModule],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent {
-  @Input() collapsed = false;
-
   private readonly appState = inject(AppStateService);
   private readonly fileExtractor = inject(FileExtractorService);
   private readonly snackBar = inject(MatSnackBar);
 
-  apiKey = signal(this.appState.apiKey());
-  attachmentDesc = signal(this.appState.attachmentDesc());
+  // Parent-controlled collapse state
+  readonly collapsed = input<boolean>(false);
+  readonly toggle = output<void>();
 
-  readonly models = [
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash',
-    'gemini-1.5-pro',
-  ];
+  // Providers & models
+  readonly providers = LLM_PROVIDER_OPTIONS;
 
+  readonly selectedProvider = this.appState.selectedProvider;
   readonly selectedModel = this.appState.selectedModel;
 
-  saveApiKey(): void {
-    const key = this.apiKey().trim();
+  readonly currentModels = computed(() => {
+    const provider = this.selectedProvider();
+    return LLM_MODELS[provider] ?? [];
+  });
 
-    if (!key) {
-      this.snackBar.open('Please enter a valid Gemini API key.', 'Close', {
-        duration: 3000,
-        panelClass: ['snackbar-dark'],
-      });
-      return;
+  // Local UI state
+  currentApiKey = '';
+  showApiKey = false;
+  fileName = '';
+  attachmentDescription = this.appState.attachmentDesc();
+
+  constructor() {
+    this.syncApiKeyWithSelectedProvider();
+
+    // Ensure selected model is valid for current provider on first load
+    const provider = this.selectedProvider();
+    const models = LLM_MODELS[provider] ?? [];
+    const selected = this.selectedModel();
+
+    if (!models.some((m) => m.value === selected) && models.length > 0) {
+      this.appState.setSelectedModel(models[0].value);
     }
-
-    this.appState.saveApiKey(key);
-
-    this.snackBar.open('Gemini API key saved successfully.', 'Close', {
-      duration: 2500,
-      panelClass: ['snackbar-dark'],
-    });
   }
 
-  clearApiKey(): void {
-    this.apiKey.set('');
-    this.appState.clearApiKey();
+  // =========================
+  // UI HELPERS
+  // =========================
+  toggleSidebar(): void {
+    this.toggle.emit();
+  }
 
-    this.snackBar.open('Gemini API key cleared.', 'Close', {
-      duration: 2500,
+  toggleApiVisibility(): void {
+    this.showApiKey = !this.showApiKey;
+  }
+
+  getProviderLabel(provider: LlmProvider): string {
+    const found = this.providers.find((p) => p.value === provider);
+    return found?.label ?? provider;
+  }
+
+  // =========================
+  // PROVIDER / MODEL
+  // =========================
+  onProviderChange(provider: string): void {
+    const casted = provider as LlmProvider;
+    this.appState.setSelectedProvider(casted);
+
+    const models = LLM_MODELS[casted] ?? [];
+    if (models.length > 0) {
+      this.appState.setSelectedModel(models[0].value);
+    }
+
+    this.syncApiKeyWithSelectedProvider();
+
+    this.snackBar.open(`${this.getProviderLabel(casted)} selected`, 'Close', {
+      duration: 2200,
       panelClass: ['snackbar-dark'],
     });
   }
 
   onModelChange(model: string): void {
     this.appState.setSelectedModel(model);
+
+    this.snackBar.open(`Model updated to ${model}`, 'Close', {
+      duration: 2200,
+      panelClass: ['snackbar-dark'],
+    });
   }
 
-  onAttachmentDescChange(value: string): void {
-    this.attachmentDesc.set(value);
-    this.appState.setAttachment(this.appState.attachmentText(), value);
+  private syncApiKeyWithSelectedProvider(): void {
+    const provider = this.appState.selectedProvider();
+    const allKeys = this.appState.providerApiKeys();
+    this.currentApiKey = allKeys[provider] ?? '';
   }
 
+  // =========================
+  // API KEY
+  // =========================
+  saveApiKey(): void {
+    const provider = this.appState.selectedProvider();
+
+    if (!this.currentApiKey.trim()) {
+      this.snackBar.open('Please enter an API key before saving.', 'Close', {
+        duration: 2600,
+        panelClass: ['snackbar-dark'],
+      });
+      return;
+    }
+
+    this.appState.saveApiKey(provider, this.currentApiKey.trim());
+
+    this.snackBar.open(`${this.getProviderLabel(provider)} API key saved`, 'Close', {
+      duration: 2500,
+      panelClass: ['snackbar-dark'],
+    });
+  }
+
+  clearApiKey(): void {
+    const provider = this.appState.selectedProvider();
+
+    this.appState.clearApiKey(provider);
+    this.currentApiKey = '';
+
+    this.snackBar.open(`${this.getProviderLabel(provider)} API key cleared`, 'Close', {
+      duration: 2200,
+      panelClass: ['snackbar-dark'],
+    });
+  }
+
+  // =========================
+  // ATTACHMENT
+  // =========================
   async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
     if (!file) return;
 
-    try {
-      const extractedText = await this.fileExtractor.extractText(file);
-      this.appState.setAttachment(extractedText, this.attachmentDesc());
+    this.fileName = file.name;
 
-      this.snackBar.open(`File "${file.name}" processed successfully.`, 'Close', {
-        duration: 3000,
+    try {
+      const text = await this.fileExtractor.extractText(file);
+
+      this.appState.setAttachment(text, this.attachmentDescription);
+
+      this.snackBar.open(`Attachment loaded: ${file.name}`, 'Close', {
+        duration: 2600,
         panelClass: ['snackbar-dark'],
       });
     } catch (error) {
       console.error(error);
-      this.snackBar.open('Failed to process file.', 'Close', {
+
+      this.snackBar.open('Failed to read attachment file.', 'Close', {
         duration: 3000,
         panelClass: ['snackbar-dark'],
       });
     }
   }
 
-  clearChat(): void {
-    this.appState.clearChat();
-    this.snackBar.open('Chat history cleared.', 'Close', {
-      duration: 2500,
+  clearAttachment(): void {
+    this.fileName = '';
+    this.attachmentDescription = '';
+    this.appState.clearAttachment();
+
+    const fileInput = document.getElementById('fileUpload') as HTMLInputElement | null;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+
+    this.snackBar.open('Attachment cleared', 'Close', {
+      duration: 2200,
       panelClass: ['snackbar-dark'],
     });
   }
 
-  clearAttachment(): void {
-    this.attachmentDesc.set('');
-    this.appState.clearAttachment();
+  // Keep attachment description synced to app state
+  onAttachmentDescriptionChange(value: string): void {
+    this.attachmentDescription = value;
+    this.appState.setAttachment(this.appState.attachmentText(), value);
+  }
 
-    this.snackBar.open('Attachment cleared.', 'Close', {
-      duration: 2500,
+  // =========================
+  // CHAT
+  // =========================
+  clearChat(): void {
+    this.appState.clearChat();
+
+    this.snackBar.open('Chat history cleared', 'Close', {
+      duration: 2200,
       panelClass: ['snackbar-dark'],
     });
   }

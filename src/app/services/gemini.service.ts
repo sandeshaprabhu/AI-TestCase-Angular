@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { TestCaseResponse } from '../models/test-case.model';
+import { MultiTestCaseResponse } from '../models/test-case.model';
 
 @Injectable({
   providedIn: 'root',
@@ -75,7 +75,7 @@ Rules:
     model: string,
     attachmentText?: string,
     attachmentDesc?: string
-  ): Promise<TestCaseResponse> {
+  ): Promise<MultiTestCaseResponse> {
     const genAI = new GoogleGenerativeAI(apiKey);
     const modelInstance = genAI.getGenerativeModel({ model });
 
@@ -98,7 +98,7 @@ ${attachmentText ? `ATTACHMENT CONTENT:\n${attachmentText}\n` : ''}
       .trim();
 
     try {
-      return JSON.parse(cleaned) as TestCaseResponse;
+      return JSON.parse(cleaned) as MultiTestCaseResponse;
     } catch (error) {
       console.error('Failed to parse Gemini response:', cleaned);
       throw new Error('Invalid JSON returned from Gemini');
