@@ -1,39 +1,26 @@
-<div class="sidebar-container">
-    <div class="sidebar-top">
-        <div class="sidebar-brand">
-            <div class="brand-icon">⚙</div>
-            <div>
-                <h2>Settings</h2>
-                <p>Configure your AI workflow</p>
-            </div>
+<div class="sidebar-shell">
+    <div class="sidebar-header">
+        <h2>Advanced Therapies</h2>
+        <p>QA Test Case Generator</p>
+    </div>
+
+    <div class="sidebar-section">
+        <h3>Gemini API</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>API Key</mat-label>
+            <input matInput type="password" [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)"
+                placeholder="Enter Gemini API key" />
+        </mat-form-field>
+
+        <div class="button-row">
+            <button mat-flat-button color="primary" (click)="saveApiKey()">Save</button>
+            <button mat-stroked-button (click)="clearApiKey()">Clear</button>
         </div>
     </div>
 
-    <section class="sidebar-card">
-        <div class="section-head">
-            <h3>Gemini API Key</h3>
-            <span class="mini-badge">Secure Local</span>
-        </div>
-
-        <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Enter API Key</mat-label>
-            <input matInput type="password" [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)"
-                placeholder="AIza..." />
-        </mat-form-field>
-
-        <div class="action-row">
-            <button mat-flat-button color="primary" (click)="saveApiKey()">
-                Save
-            </button>
-            <button mat-stroked-button (click)="clearApiKey()">Clear</button>
-        </div>
-    </section>
-
-    <section class="sidebar-card">
-        <div class="section-head">
-            <h3>Model</h3>
-            <span class="mini-badge orange">AI</span>
-        </div>
+    <div class="sidebar-section">
+        <h3>Model</h3>
 
         <mat-form-field appearance="outline" class="full-width">
             <mat-label>Select Model</mat-label>
@@ -43,59 +30,29 @@
                 }
             </mat-select>
         </mat-form-field>
-    </section>
+    </div>
 
-    <section class="sidebar-card">
-        <div class="section-head">
-            <h3>Attachment</h3>
-            <span class="mini-badge blue">PDF / DOCX</span>
-        </div>
+    <div class="sidebar-section">
+        <h3>Attachment</h3>
 
-        <label class="upload-box">
-            <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" hidden />
-            <span>📄 Upload PDF / DOCX</span>
-            <small>Supports requirement docs, workflows, specifications</small>
-        </label>
-
-        @if (extracting()) {
-        <div class="upload-status">Extracting file content...</div>
-        }
-
-        @if (attachmentName()) {
-        <div class="file-pill">Attached: {{ attachmentName() }}</div>
-        }
+        <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" class="file-input" />
 
         <mat-form-field appearance="outline" class="full-width">
             <mat-label>Attachment Description</mat-label>
-            <textarea matInput rows="4" [ngModel]="attachmentDesc()" (ngModelChange)="attachmentDesc.set($event)"
-                placeholder="Describe what this file contains..."></textarea>
+            <textarea matInput rows="4" [ngModel]="attachmentDesc()" (ngModelChange)="onAttachmentDescChange($event)"
+                placeholder="Describe what the uploaded file contains..."></textarea>
         </mat-form-field>
 
-        <div class="action-row">
-            <button mat-flat-button color="accent" (click)="saveAttachmentDesc()">
-                Save Desc
-            </button>
-            <button mat-stroked-button (click)="clearAttachment()">Remove</button>
-        </div>
-    </section>
+        <button mat-stroked-button class="full-width" (click)="clearAttachment()">
+            Clear Attachment
+        </button>
+    </div>
 
-    <section class="sidebar-card quick-info-card">
-        <h3>Tips</h3>
-        <ul class="tips-list">
-            <li>Ask for boundary, negative, workflow, or permission test cases</li>
-            <li>Upload BRD / PRD / workflow documents for richer output</li>
-            <li>Use detailed prompts for better QA coverage</li>
-        </ul>
-    </section>
-
-    <section class="sidebar-card danger-card">
-        <div class="section-head">
-            <h3>Session</h3>
-            <span class="mini-badge red">Reset</span>
-        </div>
+    <div class="sidebar-section">
+        <h3>Actions</h3>
 
         <button mat-flat-button color="warn" class="full-width" (click)="clearChat()">
             Clear Chat
         </button>
-    </section>
+    </div>
 </div>

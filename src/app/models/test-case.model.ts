@@ -23,3 +23,10 @@ export interface TestCaseResponse {
   generated_test_case_count: number;
   test_cases: GeneratedTestCase[];
 }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
+  timestamp: string;
+  result?: TestCaseResponse;
+}

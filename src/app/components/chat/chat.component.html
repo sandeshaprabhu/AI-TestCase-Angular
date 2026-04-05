@@ -48,7 +48,7 @@
                         </div>
                     </div>
 
-                    @for (tc of msg.result.test_cases; track $index) {
+                    @for (tc of getTestCases(msg.result); track $index) {
                     <div class="test-case-block">
                         <div class="test-case-header">
                             <div>
@@ -61,6 +61,12 @@
                                 <span class="qa-chip priority">{{ tc.priority }}</span>
                                 <span class="qa-chip type">{{ tc.test_type }}</span>
                             </div>
+                        </div>
+
+                        <div class="test-case-actions">
+                            <button mat-stroked-button (click)="copyTestCase(tc)">Copy</button>
+                            <button mat-stroked-button (click)="exportTestCaseAsJson(tc)">Export JSON</button>
+                            <button mat-stroked-button (click)="exportTestCaseAsCsv(tc)">Export CSV</button>
                         </div>
 
                         <div class="result-grid">
