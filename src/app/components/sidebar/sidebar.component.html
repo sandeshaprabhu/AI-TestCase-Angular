@@ -1,11 +1,19 @@
 <div class="sidebar-container">
-    <div class="sidebar-title">
-        <h2>⚙ Settings</h2>
-        <p>Configure your AI workflow</p>
+    <div class="sidebar-top">
+        <div class="sidebar-brand">
+            <div class="brand-icon">⚙</div>
+            <div>
+                <h2>Settings</h2>
+                <p>Configure your AI workflow</p>
+            </div>
+        </div>
     </div>
 
     <section class="sidebar-card">
-        <h3>Gemini API Key</h3>
+        <div class="section-head">
+            <h3>Gemini API Key</h3>
+            <span class="mini-badge">Secure Local</span>
+        </div>
 
         <mat-form-field appearance="outline" class="full-width">
             <mat-label>Enter API Key</mat-label>
@@ -22,7 +30,10 @@
     </section>
 
     <section class="sidebar-card">
-        <h3>Model</h3>
+        <div class="section-head">
+            <h3>Model</h3>
+            <span class="mini-badge orange">AI</span>
+        </div>
 
         <mat-form-field appearance="outline" class="full-width">
             <mat-label>Select Model</mat-label>
@@ -35,11 +46,15 @@
     </section>
 
     <section class="sidebar-card">
-        <h3>Attachment</h3>
+        <div class="section-head">
+            <h3>Attachment</h3>
+            <span class="mini-badge blue">PDF / DOCX</span>
+        </div>
 
         <label class="upload-box">
             <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" hidden />
             <span>📄 Upload PDF / DOCX</span>
+            <small>Supports requirement docs, workflows, specifications</small>
         </label>
 
         @if (extracting()) {
@@ -64,8 +79,21 @@
         </div>
     </section>
 
+    <section class="sidebar-card quick-info-card">
+        <h3>Tips</h3>
+        <ul class="tips-list">
+            <li>Ask for boundary, negative, workflow, or permission test cases</li>
+            <li>Upload BRD / PRD / workflow documents for richer output</li>
+            <li>Use detailed prompts for better QA coverage</li>
+        </ul>
+    </section>
+
     <section class="sidebar-card danger-card">
-        <h3>Session</h3>
+        <div class="section-head">
+            <h3>Session</h3>
+            <span class="mini-badge red">Reset</span>
+        </div>
+
         <button mat-flat-button color="warn" class="full-width" (click)="clearChat()">
             Clear Chat
         </button>
