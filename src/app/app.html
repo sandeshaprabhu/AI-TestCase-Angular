@@ -1,28 +1,13 @@
-<div class="app-shell">
-  <aside class="sidebar-shell">
-    <app-sidebar></app-sidebar>
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <aside class="sidebar-panel">
+    <app-sidebar [collapsed]="sidebarCollapsed()"></app-sidebar>
+
+    <button class="sidebar-toggle" (click)="toggleSidebar()" type="button">
+      <span>{{ sidebarCollapsed() ? '>>' : '<<' }}</span>
+    </button>
   </aside>
 
-  <main class="content-shell">
-    <header class="app-header">
-      <div class="header-left">
-        <div class="logo-glow">🧪</div>
-        <div class="title-block">
-          <h1>Advanced Therapies Test Case Generator</h1>
-          <p>AI-powered structured QA generation for imaging, robotics & clinical workflows</p>
-        </div>
-      </div>
-
-      <div class="header-right">
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          AI Ready
-        </div>
-      </div>
-    </header>
-
-    <section class="router-content">
-      <router-outlet></router-outlet>
-    </section>
+  <main class="content-panel">
+    <app-chat></app-chat>
   </main>
 </div>

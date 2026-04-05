@@ -1,58 +1,114 @@
-<div class="sidebar-shell">
-    <div class="sidebar-header">
+<div class="sidebar-shell" [class.collapsed]="collapsed">
+  <div class="sidebar-top">
+    <div class="brand-mark">🧪</div>
+
+    @if (!collapsed) {
+      <div class="brand-copy">
         <h2>Advanced Therapies</h2>
         <p>QA Test Case Generator</p>
-    </div>
+      </div>
+    }
+  </div>
 
-    <div class="sidebar-section">
-        <h3>Gemini API</h3>
+  @if (!collapsed) {
+    <div class="sidebar-body">
+      <div class="sidebar-section glass-card">
+        <div class="section-head">
+          <span class="section-icon">🔐</span>
+          <h3>Gemini API</h3>
+        </div>
 
         <mat-form-field appearance="outline" class="full-width">
-            <mat-label>API Key</mat-label>
-            <input matInput type="password" [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)"
-                placeholder="Enter Gemini API key" />
+          <mat-label>API Key</mat-label>
+          <input
+            matInput
+            type="password"
+            [ngModel]="apiKey()"
+            (ngModelChange)="apiKey.set($event)"
+            placeholder="Enter Gemini API key"
+          />
         </mat-form-field>
 
         <div class="button-row">
-            <button mat-flat-button color="primary" (click)="saveApiKey()">Save</button>
-            <button mat-stroked-button (click)="clearApiKey()">Clear</button>
+          <button mat-flat-button color="primary" (click)="saveApiKey()">Save</button>
+          <button mat-stroked-button (click)="clearApiKey()">Clear</button>
         </div>
-    </div>
+      </div>
 
-    <div class="sidebar-section">
-        <h3>Model</h3>
+      <div class="sidebar-section glass-card">
+        <div class="section-head">
+          <span class="section-icon">⚙️</span>
+          <h3>Model</h3>
+        </div>
 
         <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Select Model</mat-label>
-            <mat-select [value]="selectedModel()" (valueChange)="onModelChange($event)">
-                @for (model of models; track model) {
-                <mat-option [value]="model">{{ model }}</mat-option>
-                }
-            </mat-select>
+          <mat-label>Select Model</mat-label>
+          <mat-select
+            [value]="selectedModel()"
+            (valueChange)="onModelChange($event)"
+          >
+            @for (model of models; track model) {
+              <mat-option [value]="model">{{ model }}</mat-option>
+            }
+          </mat-select>
         </mat-form-field>
-    </div>
+      </div>
 
-    <div class="sidebar-section">
-        <h3>Attachment</h3>
+      <div class="sidebar-section glass-card">
+        <div class="section-head">
+          <span class="section-icon">📎</span>
+          <h3>Attachment</h3>
+        </div>
 
-        <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" class="file-input" />
+        <label class="upload-box">
+          <input
+            type="file"
+            accept=".pdf,.docx"
+            (change)="onFileSelected($event)"
+            hidden
+          />
+          <span class="upload-icon">⬆</span>
+          <div>
+            <strong>Upload PDF / DOCX</strong>
+            <p>Requirements, specs, workflows</p>
+          </div>
+        </label>
 
         <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Attachment Description</mat-label>
-            <textarea matInput rows="4" [ngModel]="attachmentDesc()" (ngModelChange)="onAttachmentDescChange($event)"
-                placeholder="Describe what the uploaded file contains..."></textarea>
+          <mat-label>Attachment Description</mat-label>
+          <textarea
+            matInput
+            rows="4"
+            [ngModel]="attachmentDesc()"
+            (ngModelChange)="onAttachmentDescChange($event)"
+            placeholder="Describe what the uploaded file contains..."
+          ></textarea>
         </mat-form-field>
 
         <button mat-stroked-button class="full-width" (click)="clearAttachment()">
-            Clear Attachment
+          Clear Attachment
         </button>
-    </div>
+      </div>
 
-    <div class="sidebar-section">
-        <h3>Actions</h3>
+      <div class="sidebar-section glass-card">
+        <div class="section-head">
+          <span class="section-icon">🧹</span>
+          <h3>Workspace</h3>
+        </div>
 
         <button mat-flat-button color="warn" class="full-width" (click)="clearChat()">
-            Clear Chat
+          Clear Chat
         </button>
+      </div>
     </div>
+  }
+
+  @if (collapsed) {
+    <div class="collapsed-icons">
+      <div class="mini-icon">🔐</div>
+      <div class="mini-icon">⚙️</div>
+      <div class="mini-icon">📎</div>
+      <div class="mini-icon">🧹</div>
+    </div>
+  }
 </div>

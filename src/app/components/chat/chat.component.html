@@ -1,180 +1,153 @@
-<div class="chat-page">
+<div class="chat-shell">
     <div class="chat-scroll" #scrollContainer>
         @if (!hasMessages()) {
-        <div class="hero-state">
-            <div class="hero-badge">AI QA Assistant</div>
-            <h2>Generate enterprise-grade test suites for advanced therapies systems</h2>
+        <div class="empty-state">
+            <div class="empty-icon">🧪</div>
+            <h2>Advanced Therapies Test Case Generator</h2>
             <p>
-                Create structured QA test cases using Boundary Value Analysis, Equivalence Partitioning,
-                Decision Tables, State Transition, workflow coverage, and edge-case design.
+                Generate structured QA test cases for imaging, robotics, and clinical workflows.
             </p>
-
-            <div class="hero-tags">
-                <span>BVA</span>
-                <span>Equivalence Partitioning</span>
-                <span>Decision Table</span>
-                <span>State Transition</span>
-                <span>Negative Testing</span>
-                <span>Workflow Testing</span>
-            </div>
         </div>
         }
 
         @for (msg of messages(); track trackByIndex($index)) {
-        <div class="chat-row" [class.user-row]="msg.role === 'user'" [class.assistant-row]="msg.role === 'assistant'">
+        <div class="chat-row" [ngClass]="msg.role === 'user' ? 'user-row' : 'assistant-row'">
             <div class="chat-avatar">
                 {{ msg.role === 'user' ? '👤' : '🤖' }}
             </div>
 
-            <div class="chat-bubble" [class.user-bubble]="msg.role === 'user'"
-                [class.assistant-bubble]="msg.role === 'assistant'">
-                <div class="message-meta">
-                    <span class="role-label">{{ msg.role === 'user' ? 'Prompt' : 'Generated Result' }}</span>
+            <div class="chat-bubble" [ngClass]="msg.role === 'user' ? 'user-bubble' : 'assistant-bubble'">
+                @if (msg.role === 'user') {
+                <div class="bubble-label">PROMPT</div>
+                <div class="bubble-text">{{ msg.text }}</div>
+                }
+
+                @if (msg.role === 'assistant' && msg.result) {
+                <div class="bubble-label">GENERATED RESULT</div>
+                <div class="bubble-title">{{ msg.result.feature_under_test }}</div>
+
+                <div class="result-overview">
+                    <div class="overview-main">
+                        <div class="overview-label">Feature Under Test</div>
+                        <h2>{{ msg.result.feature_under_test }}</h2>
+                    </div>
+                    <div class="overview-count">
+                        <span>{{ msg.result.generated_test_case_count }}</span>
+                        <small>Test Cases</small>
+                    </div>
                 </div>
 
-                <div class="chat-text">{{ msg.text }}</div>
-
-                @if (msg.result) {
-                <div class="result-wrapper">
-                    <div class="summary-banner">
+                @for (tc of getTestCases(msg.result); track trackByIndex($index)) {
+                <div class="test-case-card">
+                    <div class="test-case-header">
                         <div>
-                            <p class="eyebrow">Feature Under Test</p>
-                            <h2>{{ msg.result.feature_under_test }}</h2>
+                            <div class="tc-id">{{ tc.test_case_id }}</div>
+                            <h3>{{ tc.title }}</h3>
                         </div>
 
-                        <div class="stats-chip">
-                            <span class="stat-number">{{ msg.result.generated_test_case_count }}</span>
-                            <span class="stat-label">Test Cases</span>
+                        <div class="tc-badges">
+                            <span class="badge blue">{{ tc.test_design_technique }}</span>
+                            <span class="badge green">{{ tc.priority }}</span>
+                            <span class="badge orange">{{ tc.test_type }}</span>
+                        </div>
+                    </div>
+
+                    <p class="summary">{{ tc.summary }}</p>
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4>Preconditions</h4>
+                            <ul>
+                                @for (item of tc.precondition; track trackByIndex($index)) {
+                                <li>{{ item }}</li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="info-card">
+                            <h4>Postconditions</h4>
+                            <ul>
+                                @for (item of tc.postcondition; track trackByIndex($index)) {
+                                <li>{{ item }}</li>
+                                }
+                            </ul>
                         </div>
                     </div>
 
-                    @for (tc of getTestCases(msg.result); track $index) {
-                    <div class="test-case-block">
-                        <div class="test-case-header">
-                            <div>
-                                <p class="case-id">{{ tc.test_case_id }}</p>
-                                <h3>{{ tc.title }}</h3>
-                            </div>
+                    <div class="steps-table-wrap">
+                        <table mat-table [dataSource]="tc.main_steps" class="steps-table">
+                            <ng-container matColumnDef="step">
+                                <th mat-header-cell *matHeaderCellDef>Step</th>
+                                <td mat-cell *matCellDef="let row">{{ row.step }}</td>
+                            </ng-container>
 
-                            <div class="chip-row">
-                                <span class="qa-chip technique">{{ tc.test_design_technique }}</span>
-                                <span class="qa-chip priority">{{ tc.priority }}</span>
-                                <span class="qa-chip type">{{ tc.test_type }}</span>
-                            </div>
+                            <ng-container matColumnDef="action">
+                                <th mat-header-cell *matHeaderCellDef>Action</th>
+                                <td mat-cell *matCellDef="let row">{{ row.action }}</td>
+                            </ng-container>
+
+                            <ng-container matColumnDef="expected_result">
+                                <th mat-header-cell *matHeaderCellDef>Expected Result</th>
+                                <td mat-cell *matCellDef="let row">{{ row.expected_result }}</td>
+                            </ng-container>
+
+                            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                        </table>
+                    </div>
+
+                    <div class="meta-grid">
+                        <div class="meta-card">
+                            <h4>Sources</h4>
+                            <ul>
+                                @for (item of tc.sources; track trackByIndex($index)) {
+                                <li>{{ item }}</li>
+                                }
+                            </ul>
                         </div>
 
-                        <div class="test-case-actions">
-                            <button mat-stroked-button (click)="copyTestCase(tc)">Copy</button>
-                            <button mat-stroked-button (click)="exportTestCaseAsJson(tc)">Export JSON</button>
-                            <button mat-stroked-button (click)="exportTestCaseAsCsv(tc)">Export CSV</button>
-                        </div>
-
-                        <div class="result-grid">
-                            <mat-card class="result-card wide-card">
-                                <h4>Summary</h4>
-                                <p>{{ tc.summary }}</p>
-                            </mat-card>
-
-                            <mat-card class="result-card">
-                                <h4>Preconditions</h4>
-                                <ul>
-                                    @for (item of tc.precondition; track $index) {
-                                    <li>{{ item }}</li>
-                                    }
-                                </ul>
-                            </mat-card>
-
-                            <mat-card class="result-card">
-                                <h4>Postconditions</h4>
-                                <ul>
-                                    @for (item of tc.postcondition; track $index) {
-                                    <li>{{ item }}</li>
-                                    }
-                                </ul>
-                            </mat-card>
-                        </div>
-
-                        <mat-card class="result-card table-card">
-                            <div class="card-title-row">
-                                <h4>Main Steps</h4>
-                            </div>
-
-                            <div class="table-wrapper">
-                                <table mat-table [dataSource]="tc.main_steps" class="steps-table">
-                                    <ng-container matColumnDef="step">
-                                        <th mat-header-cell *matHeaderCellDef>Step</th>
-                                        <td mat-cell *matCellDef="let row">{{ row.step }}</td>
-                                    </ng-container>
-
-                                    <ng-container matColumnDef="action">
-                                        <th mat-header-cell *matHeaderCellDef>Action</th>
-                                        <td mat-cell *matCellDef="let row">{{ row.action }}</td>
-                                    </ng-container>
-
-                                    <ng-container matColumnDef="expected_result">
-                                        <th mat-header-cell *matHeaderCellDef>Expected Result</th>
-                                        <td mat-cell *matCellDef="let row">{{ row.expected_result }}</td>
-                                    </ng-container>
-
-                                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-                                </table>
-                            </div>
-                        </mat-card>
-
-                        <div class="result-grid bottom-grid">
-                            <mat-card class="result-card">
-                                <h4>Sources</h4>
-                                <ul>
-                                    @for (item of tc.sources; track $index) {
-                                    <li>{{ item }}</li>
-                                    }
-                                </ul>
-                            </mat-card>
-
-                            <mat-card class="result-card">
-                                <h4>Tools Used</h4>
-                                <ul>
-                                    @for (item of tc.tools_used; track $index) {
-                                    <li>{{ item }}</li>
-                                    }
-                                </ul>
-                            </mat-card>
+                        <div class="meta-card">
+                            <h4>Tools Used</h4>
+                            <ul>
+                                @for (item of tc.tools_used; track trackByIndex($index)) {
+                                <li>{{ item }}</li>
+                                }
+                            </ul>
                         </div>
                     </div>
-                    }
+
+                    <div class="test-case-actions">
+                        <button mat-stroked-button (click)="copyTestCase(tc)">Copy</button>
+                        <button mat-stroked-button (click)="exportTestCaseAsJson(tc)">Export JSON</button>
+                        <button mat-stroked-button (click)="exportTestCaseAsCsv(tc)">Export CSV</button>
+                    </div>
                 </div>
+                }
                 }
             </div>
         </div>
         }
 
         @if (loading()) {
-        <div class="chat-row assistant-row">
-            <div class="chat-avatar">🤖</div>
-            <div class="chat-bubble assistant-bubble loading-bubble">
-                <mat-spinner diameter="26"></mat-spinner>
-                <div>
-                    <strong>Generating structured test suite...</strong>
-                    <p>Applying QA design techniques and coverage logic</p>
-                </div>
-            </div>
+        <div class="loading-row">
+            <mat-spinner diameter="38"></mat-spinner>
+            <span>Generating advanced therapy test cases...</span>
         </div>
         }
     </div>
 
-    <div class="chat-input-shell">
-        <div class="chat-input-card">
-            <div class="composer-top">
-                <span class="composer-label">Describe your feature, requirement, validation, or workflow</span>
+    <div class="composer-shell">
+        <div class="composer-card">
+            <label class="composer-label">Describe your feature, requirement, validation, or workflow</label>
+
+            <div class="composer-row">
+                <textarea [(ngModel)]="userInput" (keydown.enter)="onEnter($event)" rows="2"
+                    placeholder="Example: Generate test cases for user logout functionality with manual logout and 30-minute idle session timeout..."></textarea>
+
+                <button mat-flat-button color="primary" (click)="sendMessage()" [disabled]="loading()">
+                    Generate
+                </button>
             </div>
-
-            <textarea [(ngModel)]="userInput" (keydown.enter)="onEnter($event)" rows="3"
-                placeholder="Example: Generate test cases for user logout functionality with manual logout and 30-minute idle session timeout..."></textarea>
-
-            <button mat-flat-button color="primary" (click)="sendMessage()" [disabled]="loading()">
-                {{ loading() ? 'Generating...' : 'Generate' }}
-            </button>
         </div>
     </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -26,6 +26,8 @@ import { FileExtractorService } from '../../services/file-extractor.service';
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent {
+  @Input() collapsed = false;
+
   private readonly appState = inject(AppStateService);
   private readonly fileExtractor = inject(FileExtractorService);
   private readonly snackBar = inject(MatSnackBar);
