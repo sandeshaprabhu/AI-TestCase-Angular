@@ -1,1 +1,132 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      primary: mat.$red-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #0f172a;
+  color: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+}
+
+/* =========================
+   MATERIAL GLOBAL DARK FIXES
+   ========================= */
+
+:root {
+  color-scheme: dark;
+}
+
+/* Form fields */
+.mat-mdc-form-field {
+  --mdc-filled-text-field-container-color: rgba(255, 255, 255, 0.04);
+  --mdc-outlined-text-field-outline-color: rgba(255, 255, 255, 0.12);
+  --mdc-outlined-text-field-hover-outline-color: rgba(255, 255, 255, 0.2);
+  --mdc-outlined-text-field-focus-outline-color: #ff8c42;
+  --mdc-outlined-text-field-input-text-color: #fff;
+  --mat-form-field-focus-select-arrow-color: #ff8c42;
+  --mat-select-enabled-arrow-color: #e5e7eb;
+  --mat-form-field-container-text-size: 14px;
+}
+
+.mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+.mdc-text-field--outlined .mdc-floating-label,
+.mat-mdc-select-value-text,
+.mat-mdc-input-element,
+textarea.mat-mdc-input-element,
+.mat-mdc-form-field input,
+.mat-mdc-form-field textarea {
+  color: #fff !important;
+}
+
+/* Dropdown */
+.mat-mdc-option {
+  color: #fff !important;
+  background: #111827 !important;
+}
+
+.mat-mdc-select-panel {
+  background: #111827 !important;
+}
+
+/* Buttons */
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-unelevated-button.mat-primary {
+  background: linear-gradient(135deg, #ff4d4d, #ff8c42) !important;
+  color: #fff !important;
+}
+
+.mat-mdc-raised-button.mat-accent,
+.mat-mdc-unelevated-button.mat-accent {
+  background: linear-gradient(135deg, #ff7a59, #ffb84d) !important;
+  color: #111827 !important;
+}
+
+/* Snack bar */
+.mat-mdc-snack-bar-container.snackbar-dark {
+  --mdc-snackbar-container-color: #111827;
+  --mdc-snackbar-supporting-text-color: #fff;
+}
+
+/* =========================
+   FORCE MAT CARD DARK MODE
+   ========================= */
+
+.mat-mdc-card {
+  background: rgba(15, 23, 42, 0.95) !important;
+  color: #ffffff !important;
+  border-radius: 20px !important;
+}
+
+.mat-mdc-card * {
+  color: inherit !important;
+}
+
+/* =========================
+   FORCE TABLE DARK MODE
+   ========================= */
+
+.mat-mdc-table {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.mat-mdc-header-row,
+.mat-mdc-row {
+  background: transparent !important;
+}
+
+.mat-mdc-header-cell {
+  color: #f8fafc !important;
+}
+
+.mat-mdc-cell {
+  color: #e5e7eb !important;
+}
+
+/* Spinner visibility */
+.mat-mdc-progress-spinner circle {
+  stroke: #ff8c42 !important;
+}

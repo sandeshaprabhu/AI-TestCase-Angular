@@ -1,0 +1,73 @@
+<div class="sidebar-container">
+    <div class="sidebar-title">
+        <h2>⚙ Settings</h2>
+        <p>Configure your AI workflow</p>
+    </div>
+
+    <section class="sidebar-card">
+        <h3>Gemini API Key</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Enter API Key</mat-label>
+            <input matInput type="password" [ngModel]="apiKey()" (ngModelChange)="apiKey.set($event)"
+                placeholder="AIza..." />
+        </mat-form-field>
+
+        <div class="action-row">
+            <button mat-flat-button color="primary" (click)="saveApiKey()">
+                Save
+            </button>
+            <button mat-stroked-button (click)="clearApiKey()">Clear</button>
+        </div>
+    </section>
+
+    <section class="sidebar-card">
+        <h3>Model</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select Model</mat-label>
+            <mat-select [value]="selectedModel()" (valueChange)="onModelChange($event)">
+                @for (model of models; track model) {
+                <mat-option [value]="model">{{ model }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+    </section>
+
+    <section class="sidebar-card">
+        <h3>Attachment</h3>
+
+        <label class="upload-box">
+            <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" hidden />
+            <span>📄 Upload PDF / DOCX</span>
+        </label>
+
+        @if (extracting()) {
+        <div class="upload-status">Extracting file content...</div>
+        }
+
+        @if (attachmentName()) {
+        <div class="file-pill">Attached: {{ attachmentName() }}</div>
+        }
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Attachment Description</mat-label>
+            <textarea matInput rows="4" [ngModel]="attachmentDesc()" (ngModelChange)="attachmentDesc.set($event)"
+                placeholder="Describe what this file contains..."></textarea>
+        </mat-form-field>
+
+        <div class="action-row">
+            <button mat-flat-button color="accent" (click)="saveAttachmentDesc()">
+                Save Desc
+            </button>
+            <button mat-stroked-button (click)="clearAttachment()">Remove</button>
+        </div>
+    </section>
+
+    <section class="sidebar-card danger-card">
+        <h3>Session</h3>
+        <button mat-flat-button color="warn" class="full-width" (click)="clearChat()">
+            Clear Chat
+        </button>
+    </section>
+</div>

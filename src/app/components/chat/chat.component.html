@@ -1,0 +1,152 @@
+<div class="chat-page">
+    <div class="chat-scroll" #scrollContainer>
+        @if (!hasMessages()) {
+        <div class="empty-state">
+            <div class="empty-icon">🤖</div>
+            <h2>Generate structured QA test suites for advanced therapies systems</h2>
+            <p>
+                Ask for multiple structured QA test cases using BVA, Equivalence Partitioning,
+                Decision Tables, State Transition, workflow coverage, and edge-case testing.
+            </p>
+        </div>
+        }
+
+        @for (msg of messages(); track trackByIndex($index)) {
+        <div class="chat-row" [class.user-row]="msg.role === 'user'" [class.assistant-row]="msg.role === 'assistant'">
+            <div class="chat-avatar">
+                {{ msg.role === 'user' ? '👤' : '🤖' }}
+            </div>
+
+            <div class="chat-bubble" [class.user-bubble]="msg.role === 'user'"
+                [class.assistant-bubble]="msg.role === 'assistant'">
+                <div class="chat-text">{{ msg.text }}</div>
+
+                @if (msg.result) {
+                <div class="result-wrapper">
+                    <div class="summary-banner">
+                        <h2>{{ msg.result.feature_under_test }}</h2>
+                        <p>Total Test Cases: {{ msg.result.generated_test_case_count }}</p>
+                    </div>
+
+                    @for (tc of msg.result.test_cases; track $index) {
+                    <div class="test-case-block">
+                        <div class="result-grid">
+                            <mat-card class="result-card">
+                                <h3>ID</h3>
+                                <p>{{ tc.test_case_id }}</p>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Title</h3>
+                                <p>{{ tc.title }}</p>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Technique</h3>
+                                <p>{{ tc.test_design_technique }}</p>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Priority / Type</h3>
+                                <p>{{ tc.priority }} / {{ tc.test_type }}</p>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Summary</h3>
+                                <p>{{ tc.summary }}</p>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Precondition</h3>
+                                <ul>
+                                    @for (item of tc.precondition; track $index) {
+                                    <li>{{ item }}</li>
+                                    }
+                                </ul>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Postcondition</h3>
+                                <ul>
+                                    @for (item of tc.postcondition; track $index) {
+                                    <li>{{ item }}</li>
+                                    }
+                                </ul>
+                            </mat-card>
+                        </div>
+
+                        <mat-card class="result-card table-card">
+                            <h3>Main Steps</h3>
+
+                            <div class="table-wrapper">
+                                <table mat-table [dataSource]="tc.main_steps" class="steps-table">
+                                    <ng-container matColumnDef="step">
+                                        <th mat-header-cell *matHeaderCellDef>Step</th>
+                                        <td mat-cell *matCellDef="let row">{{ row.step }}</td>
+                                    </ng-container>
+
+                                    <ng-container matColumnDef="action">
+                                        <th mat-header-cell *matHeaderCellDef>Action</th>
+                                        <td mat-cell *matCellDef="let row">{{ row.action }}</td>
+                                    </ng-container>
+
+                                    <ng-container matColumnDef="expected_result">
+                                        <th mat-header-cell *matHeaderCellDef>Expected</th>
+                                        <td mat-cell *matCellDef="let row">{{ row.expected_result }}</td>
+                                    </ng-container>
+
+                                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                                </table>
+                            </div>
+                        </mat-card>
+
+                        <div class="result-grid bottom-grid">
+                            <mat-card class="result-card">
+                                <h3>Sources</h3>
+                                <ul>
+                                    @for (item of tc.sources; track $index) {
+                                    <li>{{ item }}</li>
+                                    }
+                                </ul>
+                            </mat-card>
+
+                            <mat-card class="result-card">
+                                <h3>Tools Used</h3>
+                                <ul>
+                                    @for (item of tc.tools_used; track $index) {
+                                    <li>{{ item }}</li>
+                                    }
+                                </ul>
+                            </mat-card>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+        }
+
+        @if (loading()) {
+        <div class="chat-row assistant-row">
+            <div class="chat-avatar">🤖</div>
+            <div class="chat-bubble assistant-bubble loading-bubble">
+                <mat-spinner diameter="26"></mat-spinner>
+                <span>Generating structured test cases...</span>
+            </div>
+        </div>
+        }
+    </div>
+
+    <div class="chat-input-shell">
+        <div class="chat-input-card">
+            <textarea [(ngModel)]="userInput" (keydown.enter)="onEnter($event)" rows="3"
+                placeholder="Describe the feature, requirement, validation, workflow, or uploaded document..."></textarea>
+
+            <button mat-flat-button color="primary" (click)="sendMessage()" [disabled]="loading()">
+                {{ loading() ? 'Generating...' : 'Send' }}
+            </button>
+        </div>
+    </div>
+</div>
